@@ -1,0 +1,724 @@
+
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script type="text/javascript">TimeLoad1=(new Date()).getTime();TimeMax=1000;TimeAdd=50;sign_bad=0;</script>
+<TITLE>Цилюрик О.И. Модули ядра Linux</title><meta   name="description" content="Книга посвящена программированию модулей ядра Linux 
+и рассчитана на опытных разработчиков системного программного обеспечения. Предполагается, что 
+читатель может и не иметь богатого опыта в программировании именно для ядра Linux, или даже
+вообще в программировании для этой системы, но имеет какой-то опыт в системном
+программировании для других операционных систем, что послужит базой для построения аналогий.
+Даже если чтение книги и не подвигнет читателя к написанию собственных компонент ядра 
+(что совершенно не обязательно), то, по крайней мере, поможет более точному пониманию 
+тех процессов, которые происходят в ядре.">
+<meta   NAME="AUTHOR" CONTENT="O.Tsiliuric ">
+<meta   NAME="CREATED" CONTENT="20110308;17083600">
+<link   rel="STYLESHEET" type="text/css" href="/MyLDP/BOOKS/Moduli-yadra-Linux/kern-mod-styles.css">
+<meta name="robots" content="index,follow">
+<meta name="REVISIT-AFTER" content="1 days">
+<meta name='Gogetlinks-verification' content='Proverka Gogetlinks 6382104256' >
+<meta name="yandex-verification" content="5350d67cb59244fa" />
+<meta name='yandex-verification' content='6608d43f19ca2aed' >
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="/style2.css" type="text/css" rel="stylesheet">
+<link rel="canonical" href="http://rus-linux.net/MyLDP/BOOKS/Moduli-yadra-Linux/kern-mod-index.html">
+<link rel="icon" href="https://rus-linux.net/favicon.ico" type="image/x-icon">
+
+</head>
+<body lang="ru"  class="doc" >
+
+
+
+
+<!-- Rating@Mail.ru counter 
+<img id=rmr  src="http://d7.cd.b0.a0.top.mail.ru/counter?id=55285" 
+border="0" height="1" width="1" alt="Рейтинг@Mail.ru">
+// Rating@Mail.ru counter-->
+
+<!--LiveInternet counter--><script type="text/javascript"><!--
+new Image().src = "//counter.yadro.ru/hit?r"+
+escape(document.referrer)+((typeof(screen)=="undefined")?"":
+";s"+screen.width+"*"+screen.height+"*"+(screen.colorDepth?
+screen.colorDepth:screen.pixelDepth))+";u"+escape(document.URL)+
+";h"+escape(document.title.substring(0,80))+
+";"+Math.random();//--></script><!--/LiveInternet-->
+
+
+
+
+	
+	<header>
+		<div id=inhead>
+						<a id=logo href="/" rel="nofollow" title="Виртуальная энциклопедия Linux по-русски" ><img src="/img/logo.jpg" alt="Виртуальная энциклопедия Linux по-русски"></a>
+			<div id="rban">
+
+	</div>		</div>
+	</header>
+
+
+	<ul class="menu_box">
+	<li class="lbtn"><a href="/" title="Титульная страница сайта">Новости</a></li>
+	<li><a href="/lib.php?name=/MyLDP/index.html" title="Тематический каталог книг и статей, опубликованных на сайте">Библиотека</a></li>
+	<li><a href="/lib.php?name=/MyLDP/BOOKS/books.html" title="Е-книги по Линукс для чтения он-лайн">Е-книги</a></li>
+	<li><a href="/kos.php?name=/inc/kos.html" title="Мои статьи, книги и переводы">Авторское</a></li>
+	<li><!--noindex--><a href="https://unixforum.org/" rel="nofollow" title="Форум по ОС Linux и свободному ПО">Форум</a><!--/noindex--></li>
+	<li><a href="/kos.php?name=/inc/site.html" title="О сайте">О сайте</a></li>
+</ul>
+	<div id="login_box" >
+		<div id="login_left">  
+		</div>
+					<div id="login_right">
+			<div class="ya-site-form ya-site-form_inited_no" 
+				onclick="return {'action':'http://rus-linux.net/search.html','arrow':false,'bg':'transparent','fontsize':12,'fg':'#000000','language':'ru','logo':'rb','publicname':'Поиск по сайту rus-linux.net','suggest':true,'target':'_blank','tld':'ru','type':3,'usebigdictionary':true,'searchid':2271483,'input_fg':'#000000','input_bg':'#ffffff','input_fontStyle':'normal','input_fontWeight':'normal','input_placeholder':'Поиск по сайту','input_placeholderColor':'#000000','input_borderColor':'#7f9db9'}"><form action="https://yandex.ru/search/site/" method="get" target="_blank"><input type="hidden" name="searchid" value="2271483"/><input type="hidden" name="l10n" value="ru"/><input type="hidden" name="reqenc" value="utf-8"/><input type="search" name="text" value=""/><input type="submit" value="Найти"/></form></div><style type="text/css">.ya-page_js_yes .ya-site-form_inited_no { display: none; }</style>
+				<script type="text/javascript">(function(w,d,c){var s=d.createElement('script'),h=d.getElementsByTagName('script')[0],e=d.documentElement;if((' '+e.className+' ').indexOf(' ya-page_js_yes ')===-1){e.className+=' ya-page_js_yes';}s.type='text/javascript';s.async=true;s.charset='utf-8';s.src=(d.location.protocol==='https:'?'https:':'http:')+'//site.yandex.net/v2.0/js/all.js';h.parentNode.insertBefore(s,h);(w[c]||(w[c]=[])).push(function(){Ya.Site.Form.init()})})(window,document,'yandex_site_callbacks');</script>
+			</div>
+			</div>
+	
+	<div id='obr'><noscript><div id='mns'></div></noscript></div>
+
+		<div class="column_box">
+				<div id=left_col class="column">
+			<div id=left_in class=eic> 	<div class=ine>  
+	<div class=text_box>
+		<h2 class=text_head>Наши партнеры</h2>
+		<div class=text_body>
+			<div class=center>
+				<p style="text-align: center;"><img SRC="/img/linux-flag-1.gif" width="140" border=1 NOSAVE>
+<br><a href="http://unixforum.org" rel="nofollow"><b>UnixForum</b></a></p>
+<p style="text-align: center;"><a href="http://linuxcenter.ru/?good=1100&sid=AaYnrHeK" rel="nofollow">
+<img SRC="https://www.linuxcenter.ru/assets/icons/main-logo.png" width="140" border=1 NOSAVE>
+<br><b>LinuxCenter</b></a></p>
+<p style="text-align: center;"><a href="http://kanareikino.rus-linux.net" rel="nofollow"><img src="/img/ka-ban.gif" alt="Канарейкино">
+<br>Канарейкино</a></p>
+
+<hr>
+<p style="text-align: center;"><b>Мои книги</b></p>
+
+<p style="text-align: center;">
+<a href="/kos.php?name=/book1/book1.html"><img SRC="/img/5-94157-183-6.gif" align=center border=0 NOSAVE>
+<br><center>"Linux для пользователя"</center></a>
+</p>
+<p style="text-align: center;">
+<a href="/kos.php?name=/inc/kos.html"><img SRC="/img/OOo-book.gif" align=center border=1 NOSAVE>
+<br><center>"OpenOffice.org - открытый офис для Linux и Windows"
+</a>
+</p>
+
+<p style="text-align: center;">
+<a href="/kos.php?name=/papers/history/lh-00.html"><img SRC="/papers/history/img/tux.gif" width="140" align=center border=1 NOSAVE>
+<br><center>"Свободная система для свободных людей (обзор истории операционной системы Linux)"</center>
+</a>
+</p>
+<p style="text-align: center;">
+<a href="https://linuxcenter.ru/react/reader/6016259c-093a-11eb-8831-ac1f6bbd4340">
+<img SRC="http://linuxcenter.ru/books/sistema_virtual_nih_mashin_firmi_vm_are/cover.jpg" width="140" align=center border=1 NOSAVE>
+<br><center>"Система виртуальных машин фирмы VMWARE"</a></center></a></p>
+</p>
+
+<hr>
+<!-- Mainlink.ru 26.06.2023 -->
+ 
+<!-- Mainlink.ru 26.06.2023 -->
+
+			 </div>
+		</div>
+	</div>
+	</div></div>
+		</div>
+		<div class=vsep></div>
+				<div class="column">
+			<div id=main_in class=eic> 	
+				<div class=ine>		<div class=text_box>
+			<p class=text_head><strong>Библиотека сайта rus-linux.net</strong></p>
+			<div class=text_body>
+				<div id=gb_1  class="w100 ac">
+
+<!-- banner LuckyAds под текстом -->
+<script async src="https://midtuq.com/dn9l17/192ilv/0mpy038hq687quv678ypk7kr.php"></script>
+<div data-la-block="9f84ff6f-0c82-4374-936c-5c787d17836b"></div>
+<!-- banner LuckyAds под текстом -->
+
+	</div>  
+	<center>
+<h1>Модули ядра Linux</h1>
+<h3>Проект книги</h3>
+<h3>Олег Цилюрик,</h3>
+<h3>редакция 4.96</h3>
+<h3>10.11.2011г.</h3>
+<br>
+</center>
+<div ID="Оглавление1" DIR="LTR" STYLE="background: transparent">
+	<div ID="Оглавление1_Head" DIR="LTR">
+		<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0.42cm; margin-bottom: 0.21cm; page-break-after: avoid">
+		<span class='ffm_libersans'><span class='fsz_16p'><b>Содержание</b></span></span></p>
+	</div>
+<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-01.html" ><span class='fsz_medium'>1. Предисловие от автора</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-01.html#1" ><span class='fsz_small'>Введение</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-01.html#2" ><span class='fsz_small'>Кому адресована эта книга</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-02.html" ><span class='fsz_small'>Структура книги</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-03.html#1" ><span class='fsz_small'>Соглашения принятые в тексте</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-03.html#2" ><span class='fsz_small'>Исходный код и замеченные опечатки</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-04.html#1" ><span class='fsz_small'>Замечания о версии ядра</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-04.html#2" ><span class='fsz_small'>Источники информации</span></a></p>
+	<p></p>
+<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-01.html" ><span class='fsz_medium'>2. Беглый взгляд на программирование модуля</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-02.html" ><span class='fsz_small'>Наш первый модуль ядра</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-03.html" ><span class='fsz_small'>Сборка модуля</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-04.html" ><span class='fsz_small'>Загрузка и исполнение</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-05.html" ><span class='fsz_small'>Структура модуля</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-06.html" ><span class='fsz_small'>Вывод диагностики модуля</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-06.html#2" ><span class='fsz_small'>Уровни диагностики в /proc</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-07.html" ><span class='fsz_small'>Основные ошибки модуля</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/02/kern-mod-02-08.html" ><span class='fsz_small'>Обсуждение итогов раздела 2</span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-01.html" ><span class='fsz_medium'>3. Архитектура и вокруг...</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-01.html#1" ><span class='fsz_small'>Ядро: монолитное и микроядро</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-02.html" ><span class='fsz_small'>Траектория системного вызова</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-02.html#1" ><span class='fsz_small'>Библиотечный и системный вызов из процесса</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-02.html#2" ><span class='fsz_small'>Возможен ли системный вызов из модуля?</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-03.html" ><span class='fsz_small'>Интерфейсы модуля</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-03.html#1" ><span class='fsz_small'>Взаимодействие модуля с ядром</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-03.html#2" ><span class='fsz_small'>Коды ошибок</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-03.html#3" ><span class='fsz_small'>Взаимодействие модуля с уровнем пользователя</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-04.html" ><span class='fsz_small'>Загрузка модулей </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-05.html" ><span class='fsz_small'>Параметры загрузки модуля </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-06.html" ><span class='fsz_small'>Подсчёт ссылок использования</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/03/kern-mod-03-07.html" ><span class='fsz_small'>Обсуждение итогов раздела 3</span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-01.html" ><span class='fsz_medium'>4. Окружение и инструменты</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-01.html#1" ><span class='fsz_small'>Основные команды</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-02.html" ><span class='fsz_small'>Системные файлы</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-03.html" ><span class='fsz_small'>Подсистема X11, терминал и текстовая консоль</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-04.html" ><span class='fsz_small'>Компилятор GCC 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-04.html#1" ><span class='fsz_small'>Ассемблер в Linux 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-04.html#2" ><span class='fsz_small'>Нотация AT&amp;T 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-04.html#3" ><span class='fsz_small'>Инлайновый ассемблер GCC 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-04.html#4" ><span class='fsz_small'>Пример использования ассемблерного кода 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-05.html" ><span class='fsz_small'>О сборке модулей детальнее 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-05.html#1" ><span class='fsz_small'>Параметры компиляции 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-05.html#2" ><span class='fsz_small'>Как собрать одновременно несколько модулей? 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-05.html#3" ><span class='fsz_small'>Как собрать модуль и использующие программы к нему? 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-05.html#4" ><span class='fsz_small'>Пользовательские библиотеки	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-05.html#5" ><span class='fsz_small'>Как собрать модуль из нескольких объектных файлов? 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-05.html#6" ><span class='fsz_small'>Рекурсивная сборка 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-06.html" ><span class='fsz_small'>Инсталляция модуля 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-07.html" ><span class='fsz_small'>Нужно ли перекомпилировать ядро? 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/04/kern-mod-04-08.html" ><span class='fsz_small'>Обсуждение 	</span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-01.html" ><span class='fsz_medium'>5. Внешние интерфейсы модуля	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-02.html" ><span class='fsz_small'>Драйверы: интерфейс устройства 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-03.html" ><span class='fsz_small'>Примеры реализации 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-04.html" ><span class='fsz_small'>Управляющие операции устройства 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-05.html" ><span class='fsz_small'>Множественное открытие устройства 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-06.html" ><span class='fsz_small'>Счётчик ссылок использования модуля 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-07.html" ><span class='fsz_small'>Неблокирующий ввод-вывод и мультиплексирование  	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-08.html" ><span class='fsz_small'>Блочные устройства 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-09.html" ><span class='fsz_small'>Интерфейс /proc 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-10.html" ><span class='fsz_small'>Интерфейс /sys 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-11.html" ><span class='fsz_small'>Сеть 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-12.html" ><span class='fsz_small'>Драйверы: сетевой интерфейс 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-13.html" ><span class='fsz_small'>Путь пакета сквозь стек протоколов 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-14.html" ><span class='fsz_small'>Протокол сетевого уровня 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-15.html" ><span class='fsz_small'>Протокол транспортного уровня 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/05/kern-mod-05-15.html#1" ><span class='fsz_small'>Статистики </span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-01.html" ><span class='fsz_medium'>6. Внутренние механизмы ядра 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-02.html" ><span class='fsz_small'>Механизмы управление памятью 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-03.html" ><span class='fsz_small'>Динамическое выделение участка 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-04.html" ><span class='fsz_small'>Распределители памяти	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-05.html" ><span class='fsz_small'>Слабовый распределитель 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-06.html" ><span class='fsz_small'>Страничное выделение 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-07.html" ><span class='fsz_small'>Выделение больших буферов 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-08.html" ><span class='fsz_small'>Динамические структуры и управление памятью 	</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-08.html#1" ><span class='fsz_small'>Циклический двусвязный список </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-08.html#2" ><span class='fsz_small'>Модуль использующий динамические структуры </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-08.html#3" ><span class='fsz_small'>Сложно структурированные данные </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-08.html#4" ><span class='fsz_small'>Обсуждение</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-09.html" ><span class='fsz_small'>Время: измерение и задержки </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-10.html" ><span class='fsz_small'>Информация о времени в ядре </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-10.html#1" ><span class='fsz_small'>Источник прерываний системного таймера </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-10.html#2" ><span class='fsz_small'>Дополнительные источники информации о времени </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-10.html#3" ><span class='fsz_small'>Три класса задач во временной области.</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-11.html" ><span class='fsz_small'>Измерения временных интервалов </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-12.html" ><span class='fsz_small'>Абсолютное время </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-13.html" ><span class='fsz_small'>Временные задержки </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-14.html" ><span class='fsz_small'>Таймеры ядра </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-14.html#1" ><span class='fsz_small'>Таймеры высокого разрешения </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-15.html" ><span class='fsz_small'>Часы реального времени (RTC)</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-16.html" ><span class='fsz_small'>Время и диспетчирование в ядре </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-17.html" ><span class='fsz_small'>Параллелизм и синхронизация </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-18.html" ><span class='fsz_small'>Потоки ядра </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-19.html" ><span class='fsz_small'>Синхронизации </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-19.html#1" ><span class='fsz_small'>Критические секции кода и защищаемые области данных</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-19.html#2" ><span class='fsz_small'>Механизмы синхронизации </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-19.html#3" ><span class='fsz_small'>Условные переменные и ожидание завершения </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-20.html" ><span class='fsz_small'>Атомарные переменные и операции </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-20.html#1" ><span class='fsz_small'>Битовые атомарные операции </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-20.html#2" ><span class='fsz_small'>Арифметические атомарные операции </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-21.html" ><span class='fsz_small'>Локальные переменные процессора </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-21.html#1" ><span class='fsz_small'>Предыдущая модель </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-21.html#2" ><span class='fsz_small'>Новая модель </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-22.html" ><span class='fsz_small'>Блокировки</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-22.html#1" ><span class='fsz_small'>Семафоры (мьютексы) </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-22.html#2" ><span class='fsz_small'>Спин-блокировки </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-22.html#3" ><span class='fsz_small'>Блокировки чтения-записи </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-22.html#4" ><span class='fsz_small'>Сериальные (последовательные) блокировки </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-22.html#5" ><span class='fsz_small'>Мьютексы реального времени</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 2.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-22.html#6" ><span class='fsz_small'>Инверсия и наследование приоритетов</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-23.html" ><span class='fsz_small'>Множественное блокирование </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-23.html#1" ><span class='fsz_small'>Предписания порядка выполнения </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-24.html" ><span class='fsz_small'>Обработка прерываний </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-25.html" ><span class='fsz_small'>Общая модель обработки прерывания </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-26.html" ><span class='fsz_small'>Регистрация обработчика прерывания </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-27.html" ><span class='fsz_small'>Отображение прерываний в /proc </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-28.html" ><span class='fsz_small'>Обработчик прерываний, верхняя половина </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-29.html" ><span class='fsz_small'>Управление линиями прерывания </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-29.html#1" ><span class='fsz_small'>Пример обработчика прерываний </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-30.html" ><span class='fsz_small'>Отложенная обработка, нижняя половина</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-30.html#1" ><span class='fsz_small'>Отложенные прерывания (softirq) </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-31.html" ><span class='fsz_small'>Тасклеты </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-32.html" ><span class='fsz_small'>Демон ksoftirqd </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-32.html#1" ><span class='fsz_small'>Очереди отложенных действий (workqueue) </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-33.html" ><span class='fsz_small'>Сравнение и примеры </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/06/kern-mod-06-34.html" ><span class='fsz_small'>Обсуждение и вопросы</span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/07/kern-mod-07-01.html" ><span class='fsz_medium'>7. Обслуживание периферийных устройств </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/07/kern-mod-07-02.html" ><span class='fsz_small'>Устройства на шине PCI </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/07/kern-mod-07-03.html" ><span class='fsz_small'>Подключение к линии прерывания </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/07/kern-mod-07-04.html" ><span class='fsz_small'>Отображение памяти</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/07/kern-mod-07-05.html" ><span class='fsz_small'>DMA </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/07/kern-mod-07-06.html" ><span class='fsz_small'>Устройства USB </span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/08/kern-mod-08-01.html" ><span class='fsz_medium'>8. Более экзотические возможности </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/08/kern-mod-08-01.html" ><span class='fsz_small'>Запуск процессов из ядра </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/08/kern-mod-08-02.html" ><span class='fsz_small'>Сигналы </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/08/kern-mod-08-03.html" ><span class='fsz_small'>Операции I/O пространства пользователя </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/08/kern-mod-08-04.html" ><span class='fsz_small'>Модификация системных вызовов </span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-01.html" ><span class='fsz_medium'>9. Отладка в ядре </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-02.html" ><span class='fsz_small'>Отладочная печать </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-03.html" ><span class='fsz_small'>Интерактивные отладчики </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-04.html" ><span class='fsz_small'>Отладка в виртуальной машине</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-05.html" ><span class='fsz_small'>Отдельные отладочные приёмы и трюки </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-05.html#1" ><span class='fsz_small'>Модуль исполняемый как разовая задача </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-06.html" ><span class='fsz_small'>Тестирующий модуль </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-07.html" ><span class='fsz_small'>Интерфейсы пространства пользователя к модулю </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-08.html" ><span class='fsz_small'>Комплементарный отладочный модуль </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-09.html" ><span class='fsz_small'>Некоторые мелкие советы в завершение</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-09.html#1" ><span class='fsz_small'>Чаще перезагружайте систему!</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-09.html#2" ><span class='fsz_small'>Используйте естественные POSIX тестеры</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/09/kern-mod-09-09.html#3" ><span class='fsz_small'>Тестируйте чтение сериями</span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/10/kern-mod-10-01.html" ><span class='fsz_medium'>10. Заключение </span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<span class='fsz_medium'><strong>Приложения</strong> </span></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-01.html" ><span class='fsz_small'>Приложение А : сборка и установка ядра</span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-01.html#1" ><span class='fsz_small'>Выбор ядра </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-01.html#2" ><span class='fsz_small'>Конфигурация </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-01.html#3" ><span class='fsz_small'>Компиляция </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-01.html#4" ><span class='fsz_small'>Установка </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-01.html#5" ><span class='fsz_small'>Обсуждение </span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-02.html" ><span class='fsz_small'>Приложение Б: Краткая справка по утилите make</span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-03.html" ><span class='fsz_small'>Приложение В: Пример - открытые VoIP PBX: Asterisk,
+	FreeSwitch, и другие  </span></a></p>
+	<p ALIGN=LEFT STYLE="margin-left: 1cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-03.html#1" ><span class='fsz_small'>Интерфейс устройств zaptel/DAHDI </span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="margin-left: 0.5cm; text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+	<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/11/kern-mod-11-04.html" ><span class='fsz_small'>Приложение Г: Тесты распределителя памяти	</span></a></p>
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/12/kern-mod-12-01.html" ><span class='fsz_medium'>Источники информации</span></a></p>
+
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/Kexamples.BOOK.tgz" ><span class='fsz_medium'>Архив примеров</span></a></p>
+
+	<p></p>
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/KERN-modul-4.95.odt" ><span class='fsz_medium'>Книга в формате OpenDocument (ODT, 346 599 байт)</span></a></p>
+
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/KERN-modul-4.95.pdf" ><span class='fsz_medium'>Книга в формате PDF (1 519 449 байт)</span></a></p>
+
+
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<a href="/forum/viewtopic.php?f=3&t=1549" ><span class='fsz_small'>Обсуждение книги на форуме нашего сайта</span></a></p>
+
+	<p ALIGN=LEFT STYLE="text-indent: 0cm; margin-top: 0cm; margin-bottom: 0cm">
+<!--noindex--><a href="http://www.linux.org.ru/news/kernel/6969610" ><span class='fsz_small'>Обсуждение книги на форуме Linux.org.ru</span></a><!--/noindex--></p>
+
+</div>
+<hr>
+<p CLASS="epigraf-western"><a href="/MyLDP/BOOKS/Moduli-yadra-Linux/01/kern-mod-01-01.html" >Начинаем...</a></p>
+<p></p>
+<hr>
+<b><span class='red'>20.12.2011 </span></b>
+О.И.Цилюрик подготовил обновленный вариант своей книги, теперь под названием 
+<b>"Программирование модулей ядра Linux"</b>:
+<br>- сделано достаточно много исправлений по замечаниям читателей (в одном случае 
+это потребовало переписывания 3-х страниц текста);
+<br>- добавлена совершенно новая глава о работа с файлами из ядра;
+<br>- добавлена очень важная глава о деталях экспорта символов ядра 
+для связывания модулей, и, в частности, о том, как в модуле
+использовать имена, не экспортируемые ядром;
+<br>- расширена библиография;
+<br>- существенно обновлены примеры к книге.
+<br>Версию книги от 15 декабря 2011 г. (редакция 3.111) вы можете скачать по следующим ссылкам: 
+<br><a href="/MyLDP/BOOKS/Moduli-yadra-Linux/KERN_modul-3-111.odt" ><b>в формате ODT</b></a> (размер файла 393 150 байт).
+<br><a href="/MyLDP/BOOKS/Moduli-yadra-Linux/KERN_modul-3-111.pdf" ><b>в формате PDF</b></a> (размер файла 1 315 600 байт).
+<br>обновленный файл примеров к книге 
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/Kexamples.BOOK.111.tgz" >Kexamples.BOOK.111.tgz</a> (размер файла 3 537 785 байт).
+<hr>
+<b><span class='red'>28.02.2012 </span></b>
+О.И.Цилюрик подготовил обновленный вариант приложения к своей книге
+<b>"Программирование модулей ядра Linux"</b>. В примерах, кроме улучшения рекурсивной сборки, 
+сделано много подчисток + всё проверено, теперь можете из корня дерева разархивированного сделать: 
+<pre>$ make
+$ make clean</pre>
+чтоб собрались все примеры за раз. <code>make clean</code> - не должен вас смущать: он потрёт только 
+промежуточные и временные файлы.
+<br>Для полной очистки дерева в исходное состояние (только исходные коды):
+<pre>$ make disclean</pre>
+В архиве <span style="font-weight: bold;">заметно больше</span> примеров, чем в последних 
+выложенных редакциях текста, это примеры, отработанные за прошедшее время. 
+<br>Обновленный файл примеров к книге 
+<a href="/MyLDP/BOOKS/Moduli-yadra-Linux/Kexamples.144.tgz" >Kexamples.144.tgz</a> (размер файла 809 769 байт).
+<!--
+					<div class="sbe"><div class="sbi">
+						<script src="//yastatic.net/es5-shims/0.0.2/es5-shims.min.js"></script>
+						<script src="//yastatic.net/share2/share.js"></script>
+						<div class="ya-share2" data-services="collections,vkontakte,facebook,odnoklassniki,moimir,gplus,twitter"></div>
+					</div><div class="sbi"><h4>Если вам понравилась статья, поделитесь ею с друзьями:</h4></div></div>
+-->
+<hr>
+<!-- banner LuckyAds под текстом -->
+<script async src="https://midtuq.com/dn9l17/192ilv/0mpy038hq687quv678ypk7kr.php"></script>
+<div data-la-block="9f84ff6f-0c82-4374-936c-5c787d17836b"></div>
+<!-- banner LuckyAds под текстом -->
+
+
+
+					<hr><div class=eval> </div>			</div>
+		</div>
+					</div>
+			</div>
+		</div>
+	</div>
+	
+		<footer>
+	<ul class="menu_box">
+	<li class="lbtn"><a href="/" title="Титульная страница сайта">Новости</a></li>
+	<li><a href="/lib.php?name=/MyLDP/index.html" title="Тематический каталог книг и статей, опубликованных на сайте">Библиотека</a></li>
+	<li><a href="/lib.php?name=/MyLDP/BOOKS/books.html" title="Е-книги по Линукс для чтения он-лайн">Е-книги</a></li>
+	<li><a href="/kos.php?name=/inc/kos.html" title="Мои статьи, книги и переводы">Авторское</a></li>
+	<li><!--noindex--><a href="https://unixforum.org/" rel="nofollow" title="Форум по ОС Linux и свободному ПО">Форум</a><!--/noindex--></li>
+	<li><a href="/kos.php?name=/inc/site.html" title="О сайте">О сайте</a></li>
+</ul>
+<div id="footer_gnr">
+</div><noindex>
+<div id="counters">
+		<div class="tab_cell adl">
+			<div class="ib">
+
+			</div>
+		</div>
+
+		<div class="tab_cell adc">
+			<div class="ib">
+				(C) В.А.Костромин, 1999 - 2026 г. 
+			</div>
+		</div>
+
+		<div class="tab_cell adr">
+			<div class="ib">
+
+<!--noindex--><A HREF="http://www.yandex.ru/cy?base=0&amp;host=rus-linux.net"><IMG SRC="http://www.yandex.ru/cycounter?rus-linux.net" NAME="Графический объект1" ALT="Яндекс цитирования" ALIGN=BOTTOM WIDTH=88 HEIGHT=31 BORDER=0></A><!--/noindex-->
+
+<!-- Yandex.Metrika informer -->
+<a href="https://metrika.yandex.ru/stat/?id=21076624&amp;from=informer"
+target="_blank" rel="nofollow"><img src="https://informer.yandex.ru/informer/21076624/3_1_FFFFFFFF_EFEFEFFF_0_pageviews"
+style="width:88px; height:31px; border:0;" alt="Яндекс.Метрика" title="Яндекс.Метрика: данные за сегодня (просмотры, визиты и уникальные посетители)" class="ym-advanced-informer" data-cid="21076624" data-lang="ru" /></a>
+<!-- /Yandex.Metrika informer -->
+
+<!-- Yandex.Metrika counter -->
+<script type="text/javascript" >
+   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+   m[i].l=1*new Date();
+   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+   k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+   ym(21076624, "init", {
+        clickmap:true,
+        trackLinks:true,
+        accurateTrackBounce:true
+   });
+</script>
+<noscript><div><img src="https://mc.yandex.ru/watch/21076624" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+<!-- /Yandex.Metrika counter -->
+
+				<!--LiveInternet logo--><a href="//www.liveinternet.ru/click"
+					target="_blank"><img src="//counter.yadro.ru/logo?22.6"
+				title="LiveInternet: показано число просмотров за 24 часа, посетителей за 24 часа и за сегодня"
+				alt="" border="0" width="88" height="31"/></a>
+				<!--/LiveInternet-->
+
+				<!--Rating@Mail.ru logo
+				<a target="_top" href="http://top.mail.ru/jump?from=55285">
+					<img src="http://d7.cd.b0.a0.top.mail.ru/counter?id=55285;t=210;l=1" 
+						border="0" height="31" width="88" alt="Рейтинг@Mail.ru">
+				</a> -->
+
+			</div>
+		</div>
+</div>
+</noindex>
+<p>&nbsp;</p>	</footer>
+	<div id="page_bottom">
+
+<!-- Uptolike -->
+<script async type="text/javascript" src="https://w.uptolike.com/widgets/v1/zp.js?pid=51860"></script>
+<!-- Uptolike -->
+
+</div>
+	
+	<script type="text/javascript">
+		TimeLoad2=(new Date()).getTime() - TimeLoad1; TimeMax+=TimeAdd;
+		//document.write("<p class='center'>TimeLoad="+ TimeLoad2+ "  TimeMax="+ TimeMax+ "</p>");
+		if (TimeLoad2 < TimeMax) {
+			<!-- RotaBan.ru Ad Code -->
+			(function(){
+				var rb = document.createElement('script');
+				d = new Date();
+				d.setHours(0);
+				d.setMinutes(0);
+				d.setSeconds(0);
+				d.setMilliseconds(0);
+				rb.type = 'text/javascript';
+				rb.async = true;
+				rb.src = '//s1.rotaban.ru/rotaban.js?v=' + d.getTime();
+				(document.getElementsByTagName('head')[0]||document.getElementsByTagName('body')[0]).appendChild(rb);
+			})();
+			<!-- END RotaBan.ru Ad Code -->		
+		};
+	</script>
+
+	<script type="text/javascript">
+						TimeLoad2=(new Date()).getTime() - TimeLoad1; TimeMax+=TimeAdd;
+			//document.write("<p class='center'>TimeLoad="+ TimeLoad2+ "  TimeMax="+ TimeMax + "</p>");
+			if (TimeLoad2 < TimeMax) {
+				sign_bad=1;
+				(function(w, d, n, s, t) {
+					w[n] = w[n] || [];
+					w[n].push(function() {
+						Ya.Direct.insertInto(49531, "yandex_ad", {
+							stat_id: 6,
+							ad_format: "direct",
+							font_size: 0.8,
+							type: "vertical",
+							border_type: "collapse",
+							limit: 4,
+							title_font_size: 4,
+							links_underline: true,
+							site_bg_color: "FFFFFF",
+							header_bg_color: "FEEAC7",
+							border_color: "FBE5C0",
+							title_color: "0000CC",
+							url_color: "006600",
+							text_color: "000000",
+							hover_color: "0066FF",
+							sitelinks_color: "0000CC",
+							favicon: true,
+							no_sitelinks: false
+						});
+					});
+					t = d.getElementsByTagName("script")[0];
+					s = d.createElement("script");
+					s.src = "//an.yandex.ru/system/context.js";
+					s.type = "text/javascript";
+					s.async = true;
+					t.parentNode.insertBefore(s, t);
+				})(window, document, "yandex_context_callbacks");
+
+							};
+
+/*		if (sign_bad) { window.onload=function(){msgbad();};};
+		function msgbad() {
+			var e=document.getElementById("yandex_ad");
+			if (!e) { e=0; } else { e=e.innerHTML.length; };
+			if (e < 100) {
+				e=document.getElementById("obr");
+				e.innerHTML="<div id='mab'></div>";
+			};
+		}; 
+*/
+	</script>
+
+
+</body>
+</html>
+
+

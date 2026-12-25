@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en-US">
+<head>
+<meta charset="UTF-8" />
+<!-- Global Site Tag (gtag.js) - Google Analytics -->
+<link href="//www.googletagmanager.com" rel="dns-prefetch" />
+<link href="https://www.google-analytics.com" rel="preconnect" crossorigin />
+<script src="https://www.googletagmanager.com/gtag/js?id=G-HDX87119XJ" async></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-HDX87119XJ');
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="https://static.thegeekstuff.com/wp-content/thesis/skins/classic-r/css.css.gzip?v=1688163810" rel="stylesheet" />
+<title>How to Write Your Own Linux Kernel Module with a Simple Example</title>
+<meta name="description" content="What are kernel modules? Kernel modules are piece of code, that can be loaded and unloaded from kernel on demand. Kernel modules offers an easy way to extend the functionality of the base kernel without having to rebuild or recompile the kernel again. Most of the drivers are implemented as a Linux kernel modules. When" />
+<meta name="robots" content="noodp, noydir" />
+<link href="https://www.thegeekstuff.com/2013/07/write-linux-kernel-module/" rel="canonical" />
+<link href="https://www.thegeekstuff.com/feed/" rel="alternate" type="application/rss+xml" title="The Geek Stuff feed" />
+<link href="https://www.thegeekstuff.com/xmlrpc.php" rel="pingback" />
+<link href="https://static.thegeekstuff.com/wp-content/uploads/2015/05/favicon.ico.gzip" rel="shortcut icon" />
+	<style>img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }</style>
+	<link rel="alternate" type="application/rss+xml" title="The Geek Stuff &raquo; How to Write Your Own Linux Kernel Module with a Simple Example Comments Feed" href="https://www.thegeekstuff.com/2013/07/write-linux-kernel-module/feed/" />
+<link rel='stylesheet' id='wp-block-library-css' href='https://static.thegeekstuff.com/wp-includes/css/dist/block-library/style.min.css.gzip?ver=6.7.5' type='text/css' media='all' />
+<style id='global-styles-inline-css' type='text/css'>
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgba(6,147,227,1) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgba(252,185,0,1) 0%,rgba(255,105,0,1) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgba(255,105,0,1) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgba(255, 255, 255, 1), 6px 6px rgba(0, 0, 0, 1);--wp--preset--shadow--crisp: 6px 6px 0px rgba(0, 0, 0, 1);}:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+:where(.wp-block-post-template.is-layout-flex){gap: 1.25em;}:where(.wp-block-post-template.is-layout-grid){gap: 1.25em;}
+:where(.wp-block-columns.is-layout-flex){gap: 2em;}:where(.wp-block-columns.is-layout-grid){gap: 2em;}
+:root :where(.wp-block-pullquote){font-size: 1.5em;line-height: 1.6;}
+</style>
+<style id='akismet-widget-style-inline-css' type='text/css'>
+
+			.a-stats {
+				--akismet-color-mid-green: #357b49;
+				--akismet-color-white: #fff;
+				--akismet-color-light-grey: #f6f7f7;
+
+				max-width: 350px;
+				width: auto;
+			}
+
+			.a-stats * {
+				all: unset;
+				box-sizing: border-box;
+			}
+
+			.a-stats strong {
+				font-weight: 600;
+			}
+
+			.a-stats a.a-stats__link,
+			.a-stats a.a-stats__link:visited,
+			.a-stats a.a-stats__link:active {
+				background: var(--akismet-color-mid-green);
+				border: none;
+				box-shadow: none;
+				border-radius: 8px;
+				color: var(--akismet-color-white);
+				cursor: pointer;
+				display: block;
+				font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen-Sans', 'Ubuntu', 'Cantarell', 'Helvetica Neue', sans-serif;
+				font-weight: 500;
+				padding: 12px;
+				text-align: center;
+				text-decoration: none;
+				transition: all 0.2s ease;
+			}
+
+			/* Extra specificity to deal with TwentyTwentyOne focus style */
+			.widget .a-stats a.a-stats__link:focus {
+				background: var(--akismet-color-mid-green);
+				color: var(--akismet-color-white);
+				text-decoration: none;
+			}
+
+			.a-stats a.a-stats__link:hover {
+				filter: brightness(110%);
+				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06), 0 0 2px rgba(0, 0, 0, 0.16);
+			}
+
+			.a-stats .count {
+				color: var(--akismet-color-white);
+				display: block;
+				font-size: 1.5em;
+				line-height: 1.4;
+				padding: 0 13px;
+				white-space: nowrap;
+			}
+		
+</style>
+<link rel="https://api.w.org/" href="https://www.thegeekstuff.com/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://www.thegeekstuff.com/wp-json/wp/v2/posts/13842" /><link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://www.thegeekstuff.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.thegeekstuff.com%2F2013%2F07%2Fwrite-linux-kernel-module%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://www.thegeekstuff.com/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fwww.thegeekstuff.com%2F2013%2F07%2Fwrite-linux-kernel-module%2F&#038;format=xml" />
+<noscript><style>.menu { display: block; }</style></noscript></head>
+<body class="template-single">
+<div class="container">
+	<div id="header" class="text_box header">
+		<p id="logo"><a href="https://www.thegeekstuff.com"><img decoding="async" src="https://static.thegeekstuff.com/wp-content/themes/thesis_18/custom/images/thegeekstuff.gif" alt="The Geek Stuff" /></a>
+<div>
+<script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<!-- TGS Logo Header -->
+<ins class="adsbygoogle"
+     style="display:inline-block;width:728px;height:90px"
+     data-ad-client="ca-pub-8090601437064582"
+     data-ad-slot="4708993701"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+</div>
+	</div>
+	<span class="menu_control">≡ Menu</span>
+<ul id="menu-tgs-menu" class="menu"><li id="menu-item-15798" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-home menu-item-15798"><a href="https://www.thegeekstuff.com/">Home</a></li>
+<li id="menu-item-15797" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-15797"><a href="https://www.thegeekstuff.com/linux-101-hacks-ebook/">Free eBook</a></li>
+<li id="menu-item-15805" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-15805"><a href="https://www.thegeekstuff.com/best-of-the-blog/">Start Here</a></li>
+<li id="menu-item-15800" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-15800"><a href="https://www.thegeekstuff.com/contact/">Contact</a></li>
+<li id="menu-item-15802" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-15802"><a href="https://www.thegeekstuff.com/about/">About</a></li>
+</ul>
+	<div class="columns">
+		<div class="content">
+			<div id="post-13842" class="post_box grt top" itemscope itemtype="https://schema.org/Article">
+				<link href="https://www.thegeekstuff.com/2013/07/write-linux-kernel-module/" itemprop="mainEntityOfPage" />
+				<div class="headline_area">
+					<h1 class="headline" itemprop="headline">How to Write Your Own Linux Kernel Module with a Simple Example</h1>
+					<div class="byline small">
+						<span class="post_author_intro">by</span> <span class="post_author" itemprop="author">Lakshmanan Ganapathy</span>
+						<meta itemprop="datePublished" content="2013-07-17" />
+						<meta itemprop="dateModified" content="2013-07-17" />
+						<span class="post_date_intro">on</span> <span class="post_date" title="2013-07-17">July 17, 2013</span>
+					</div>
+				</div>
+				<div class="post_content" itemprop="articleBody">
+<p>What are kernel modules?</p>
+<p>Kernel modules are piece of code, that can be loaded and unloaded from kernel on demand.</p>
+<p>Kernel modules offers an easy way to extend the functionality of the base kernel without having to rebuild or recompile the kernel again. Most of the drivers are implemented as a Linux kernel modules. When those drivers are not needed, we can unload only that specific driver, which will reduce the kernel image size.</p>
+<p>The kernel modules will have a .ko extension. On a normal linux system, the kernel modules will reside inside /lib/modules/&lt;kernel_version&gt;/kernel/ directory.<br />
+<span id="more-13842"></span><br />
+Earlier we discussed how to <a href="https://www.thegeekstuff.com/2013/06/compile-linux-kernel/">compile a kernel from the source</a>.</p>
+<p>This tutorial explains how to write a Kernel module using a simple Hello World example.</p>
+<h2>I. Utilities to Manipulate Kernel Modules</h2>
+<h3>1. lsmod &#8211; List Modules that Loaded Already</h3>
+<p>lsmod command will list modules that are already loaded in the kernel as shown beblow.</p>
+<pre># lsmod
+Module                  Size  Used by
+ppp_deflate            12806  0 
+zlib_deflate           26445  1 ppp_deflate
+bsd_comp               12785  0 
+..</pre>
+<h3>2. insmod &#8211; Insert Module into Kernel</h3>
+<p>insmod command will insert a new module into the kernel as shown below.</p>
+<pre># insmod /lib/modules/3.5.0-19-generic/kernel/fs/squashfs/squashfs.ko
+
+# lsmod | grep "squash"
+squashfs               35834  0</pre>
+<h3>3. modinfo &#8211; Display Module Info</h3>
+<p>modinfo command will display information about a kernel module as shown below.</p>
+<pre># modinfo /lib/modules/3.5.0-19-generic/kernel/fs/squashfs/squashfs.ko
+
+filename:       /lib/modules/3.5.0-19-generic/kernel/fs/squashfs/squashfs.ko
+license:        GPL
+author:         Phillip Lougher 
+description:    squashfs 4.0, a compressed read-only filesystem
+srcversion:     89B46A0667BD5F2494C4C72
+depends:        
+intree:         Y
+vermagic:       3.5.0-19-generic SMP mod_unload modversions 686</pre>
+<h3>4. rmmod &#8211; Remove Module from Kernel</h3>
+<p>rmmod command will remove a module from the kernel. You cannot remove a module which is already used by any program.</p>
+<pre># rmmod squashfs.ko</pre>
+<h3>5. modprobe &#8211; Add or Remove modules from the kernel</h3>
+<p>modprobe is an intelligent command which will load/unload modules based on the dependency between modules. Refer to <a href="https://www.thegeekstuff.com/2010/11/modprobe-command-examples/">modprobe commands</a> for more detailed examples.</p>
+<h2>II. Write a Simple Hello World Kernel Module</h2>
+<h3>1. Installing the linux headers</h3>
+<p>You need to install the linux-headers-.. first as shown below. Depending on your distro, use apt-get or yum.</p>
+<pre># apt-get install build-essential linux-headers-$(uname -r)</pre>
+<h3>2. Hello World Module Source Code</h3>
+<p>Next, create the following hello.c module in C programming language.</p>
+<pre>#include &lt;linux/module.h&gt;    // included for all kernel modules
+#include &lt;linux/kernel.h&gt;    // included for KERN_INFO
+#include &lt;linux/init.h&gt;      // included for __init and __exit macros
+
+MODULE_LICENSE("GPL");
+MODULE_AUTHOR("Lakshmanan");
+MODULE_DESCRIPTION("A Simple Hello World module");
+
+static int __init hello_init(void)
+{
+    printk(KERN_INFO "Hello world!\n");
+    return 0;    // Non-zero return means that the module couldn't be loaded.
+}
+
+static void __exit hello_cleanup(void)
+{
+    printk(KERN_INFO "Cleaning up module.\n");
+}
+
+module_init(hello_init);
+module_exit(hello_cleanup);</pre>
+<p><strong>Warning:</strong> All kernel modules will operate on kernel space, a highly privileged mode. So be careful with what you write in a kernel module.</p>
+<h3>3. Create Makefile to Compile Kernel Module</h3>
+<p>The following makefile can be used to compile the above basic hello world kernel module.</p>
+<pre>obj-m += hello.o
+
+all:
+    make -C /lib/modules/$(shell uname -r)/build M=$(PWD) modules
+
+clean:
+    make -C /lib/modules/$(shell uname -r)/build M=$(PWD) clean</pre>
+<p>Use the <a href="https://www.thegeekstuff.com/2010/08/make-utility/">make command</a> to compile hello world kernel module as shown below.</p>
+<pre># make
+
+make -C /lib/modules/3.5.0-19-generic/build M=/home/lakshmanan/a modules
+make[1]: Entering directory `/usr/src/linux-headers-3.5.0-19-generic'
+  CC [M]  /home/lakshmanan/a/hello.o
+  Building modules, stage 2.
+  MODPOST 1 modules
+  CC      /home/lakshmanan/a/hello.mod.o
+  LD [M]  /home/lakshmanan/a/hello.ko
+make[1]: Leaving directory `/usr/src/linux-headers-3.5.0-19-generic'</pre>
+<p>The above will create hello.ko file, which is our sample Kernel module.</p>
+<h3>4. Insert or Remove the Sample Kernel Module</h3>
+<p>Now that we have our hello.ko file, we can insert this module to the kernel by using insmod command as shown below.</p>
+<pre># insmod hello.ko
+
+# dmesg | tail -1
+[ 8394.731865] Hello world!
+
+# rmmod hello.ko
+
+# dmesg | tail -1
+[ 8707.989819] Cleaning up module.</pre>
+<p>When a module is inserted into the kernel, the module_init macro will be invoked, which will call the function hello_init. Similarly, when the module is removed with rmmod, module_exit macro will be invoked, which will call the hello_exit. Using dmesg command, we can see the output from the sample Kernel module.</p>
+<p>Please note that printk is a function which is defined in kernel, and it behaves similar to the printf in the IO library. Remember that you cannot use any of the library functions from the kernel module.</p>
+<p>Now you have learned the basics to create your own Linux Kernel module.</p>
+				</div>
+<div style="margin:7px 0px 3px 0px; padding:5px; background:#F2F0E8">
+
+<div style="float:left; width=95px">
+<a href="https://twitter.com/share" class="twitter-share-button" data-count="horizontal">Tweet</a><script async type="text/javascript" src="https://platform.twitter.com/widgets.js"></script>
+</div>
+
+<div style="float:left; padding:2px; width:90px"><iframe loading="lazy" src="https://www.facebook.com/plugins/like.php?href=https%3A%2F%2Fwww.thegeekstuff.com%2F2013%2F07%2Fwrite-linux-kernel-module%2F&amp;send=false&amp;layout=button_count&amp;width=450&amp;show_faces=false&amp;action=like&amp;colorscheme=light&amp;font&amp;height=21" scrolling="no" frameborder="0" style="border:none; overflow:hidden; width:450px; height:21px;" allowTransparency="true"></iframe>
+</div>
+
+<div style="padding:1px">Add your comment</div>
+
+</div>
+<h3>If you enjoyed this article, you might also like..</h3>
+<table>
+<tr>
+<td valign="top">
+<ol>
+<li><a href="https://www.thegeekstuff.com/2010/12/50-unix-linux-sysadmin-tutorials/">50 Linux Sysadmin Tutorials</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/11/50-linux-commands/">50 Most Frequently Used Linux Commands (With Examples)</a></li>
+<li><a href="https://www.thegeekstuff.com/2011/12/linux-performance-monitoring-tools/">Top 25 Best Linux Performance Monitoring and Debugging Tools</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/03/15-practical-linux-find-command-examples/">Mommy, I found it! – 15 Practical Linux Find Command Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/linux-101-hacks-ebook/">Linux 101 Hacks 2nd Edition eBook</a>&nbsp;<img title="Linux 101 Hacks Book" src="https://static.thegeekstuff.com/images/free-small.png" alt="Linux 101 Hacks Book" /></li>
+</ol>
+</td>
+<td>
+<ul>
+<li><a href="https://www.thegeekstuff.com/2010/01/awk-introduction-tutorial-7-awk-print-examples/">Awk Introduction – 7 Awk Print Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/10/unix-sed-tutorial-advanced-sed-substitution-examples/">Advanced Sed Substitution Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/03/8-essential-vim-editor-navigation-fundamentals/">8 Essential Vim Editor Navigation Fundamentals</a></li>
+<li><a href="https://www.thegeekstuff.com/2011/06/iptables-rules-examples/">25 Most Frequently Used Linux IPTables Rules Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2008/08/turbocharge-putty-with-12-powerful-add-ons-software-for-geeks-3/">Turbocharge PuTTY with 12 Powerful Add-Ons</a></li>
+</ul>
+</td>
+</tr>
+</table>
+<br />
+<center>
+<table id="booktable">
+<tr>
+<td>
+<a rel="nofollow" href="https://www.thegeekstuff.com/bash-101-hacks-ebook/"><img decoding="async" loading="lazy" title="Bash 101 Hacks Book" src="https://static.thegeekstuff.com/images/bash-132.png" alt="Bash 101 Hacks Book" /></a>
+</td>
+<td>
+<a rel="nofollow" href="https://www.thegeekstuff.com/sed-awk-101-hacks-ebook/"><img decoding="async" loading="lazy" title="Sed and Awk 101 Hacks Book" src="https://static.thegeekstuff.com/images/sed-and-awk-132.png" alt="Sed and Awk 101 Hacks Book" /></a>
+</td>
+<td>
+<a rel="nofollow" href="https://www.thegeekstuff.com/nagios-core-ebook/"><img decoding="async" loading="lazy" title="Nagios Core 3 Book" src="https://static.thegeekstuff.com/images/nagios-core-132.png" alt="Nagios Core 3 Book" /></a>
+</td>
+<td>
+<a rel="nofollow" href="https://www.thegeekstuff.com/vim-101-hacks-ebook/"><img decoding="async" loading="lazy" title="Vim 101 Hacks Book" src="https://static.thegeekstuff.com/images/vim-101-hacks-132.png" alt="Vim 101 Hacks Book" /></a>
+</td>
+</tr>
+</table>
+</center>
+<br />
+				<p class="post_tags" itemprop="keywords">
+					<span class="post_tags_intro">Tagged as:</span>
+					<a href="https://www.thegeekstuff.com/tag/compile-kernel-modules/" rel="tag">Compile Kernel Modules</a>,
+					<a href="https://www.thegeekstuff.com/tag/install-kernel-modules/" rel="tag">Install Kernel Modules</a>,
+					<a href="https://www.thegeekstuff.com/tag/write-linux-driver/" rel="tag">Write Linux Driver</a>,
+					<a href="https://www.thegeekstuff.com/tag/writing-device-driver/" rel="tag">Writing Device Driver</a>,
+					<a href="https://www.thegeekstuff.com/tag/writing-linux-device-drivers/" rel="tag">Writing Linux Device Drivers</a>
+				</p>
+			</div>
+			<div id="comments">
+				<p class="comments_closed">Comments on this entry are closed.</p>
+				<ul class="comment_list">
+					<li class="comment even thread-even depth-1" id="comment-846900">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Jalal Hajigholamali</span>
+							<span class="comment_date">July 17, 2013, 8:44 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-846900">
+<p>Hi,</p>
+<p>Thanks.<br />
+Very useful article<br />
+Thanks again</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-846900" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-846929">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">prakash</span>
+							<span class="comment_date">July 17, 2013, 9:14 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-846929">
+<p>Very nice explaination</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-846929" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-846982">
+						<div class="comment_head">
+							<span class="avatar"><a href="http://www.andrewmercer.net" rel="nofollow"></a></span>
+							<span class="comment_author"><a href="http://www.andrewmercer.net" class="url" rel="ugc external nofollow">Andrew</a></span>
+							<span class="comment_date">July 17, 2013, 10:26 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-846982">
+<p>Good article, but one slight adjustment:</p>
+<p>You suggest creating the file helloworld.c, but specify hello.o in the Makefile. My code wouldn&#8217;t compile because of this &#8211; I had to put &#8220;obj-m += helloworld.o&#8221; in the Makefile before it would work.</p>
+<p>Once I figured that out, Bob&#8217;s your uncle, thanks for posting this.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-846982" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-846992">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Júlio Hoffimann Mendes</span>
+							<span class="comment_date">July 17, 2013, 10:39 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-846992">
+<p>Simply incredible article!</p>
+<p>Thanks.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-846992" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-846998">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">rmbs</span>
+							<span class="comment_date">July 17, 2013, 10:41 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-846998">
+<p>really very useful,  your website it&#8217;s wonderful. i learning a lot. thanks</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-846998" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-847007">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Bob</span>
+							<span class="comment_date">July 17, 2013, 10:51 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-847007">
+<p>Great article!!<br />
+One suggestion would be maybe a 1 paragraph to describe when you would write a kernel module vs running the same code  in user space.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-847007" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-847008">
+						<div class="comment_head">
+							<span class="avatar"><a href="http://TheGeekStuff" rel="nofollow"></a></span>
+							<span class="comment_author"><a href="http://TheGeekStuff" class="url" rel="ugc external nofollow">A.Baines</a></span>
+							<span class="comment_date">July 17, 2013, 10:52 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-847008">
+<p>This is great, all this geek stuff just keeps getting better. Thank you!</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-847008" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-847123">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Mitra</span>
+							<span class="comment_date">July 17, 2013, 1:07 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-847123">
+<p>Awesome article !! Thanks for sharing such stuff.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-847123" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-847510">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Satheesh Kumar</span>
+							<span class="comment_date">July 17, 2013, 9:55 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-847510">
+<p>Superb explanation</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-847510" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-847553">
+						<div class="comment_head">
+							<span class="avatar"><a href="http://www.pawanbahuguna.com/" rel="nofollow"></a></span>
+							<span class="comment_author"><a href="http://www.pawanbahuguna.com/" class="url" rel="ugc external nofollow">Pawan Bahuguna</a></span>
+							<span class="comment_date">July 17, 2013, 11:13 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-847553">
+<p>Thanks, looks useful.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-847553" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-852604">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Claudio</span>
+							<span class="comment_date">July 22, 2013, 2:03 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-852604">
+<p>Great Article, but I have to agree with Bob. An explanation when you would write a kernel module instead of creating a program in user space would be a good idea.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-852604" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-853215">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Kushal</span>
+							<span class="comment_date">July 23, 2013, 12:21 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-853215">
+<p>Great&#8230;keep it up!!!!</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-853215" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-864777">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Andy</span>
+							<span class="comment_date">July 31, 2013, 2:33 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-864777">
+<p>I&#8217;ve tried on two Ubuntu boxes and both have  build-essentials and linux-headers (linux-headers-2.6.32-45-generic) installed but no linux/module.h available. I can see it in /usr/src/linux-headers-2.6.32-45-generic/include/linux/module.h but &#8230;</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-864777" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-864899">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Andy</span>
+							<span class="comment_date">July 31, 2013, 4:35 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-864899">
+<p>Never mind, or, rather, I have a Makefile problem &#8211; running:<br />
+$ make -C /lib/modules/$(uname -r)/build M=${PWD} modules</p>
+<p>works just fine.<br />
+Thanks.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-864899" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-865674">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Kiren Pillay</span>
+							<span class="comment_date">August 1, 2013, 5:15 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-865674">
+<p>Hi </p>
+<p>Just make sure you have tabs in the makefile, or you&#8217;ll get<br />
+&#8220;make: Nothing to be done for `all&#8217;  &#8221;</p>
+<p>e.g<br />
+all:<br />
+make −C /lib/modules/$(shell uname −r)/build M=$(PWD) modules<br />
+clean:<br />
+make −C /lib/modules/$(shell uname −r)/build M=$(PWD) clean</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-865674" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-868855">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">raghu</span>
+							<span class="comment_date">August 3, 2013, 11:07 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-868855">
+<p>i am executing the make command on cent os i am getting error like</p>
+<p>make -C /lib/modules/2.6.32-358.el6.i686/build M=/root modules<br />
+make: *** /lib/modules/2.6.32-358.el6.i686/build: No such file or directory.  Stop.<br />
+make: *** [all] Error 2</p>
+<p>any help ?</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-868855" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-933894">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">DEV</span>
+							<span class="comment_date">September 15, 2013, 1:59 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-933894">
+<p>Hi,thanks for the article. I have one doubt,while trying out various things I found that when I comment out module_init and module_exit, the code works fine still and the module gets loaded. But you have said those two are used to call the entry and exit funcs. HOW DID IT WORK THEN??</p>
+<p>Also,I am not using init_module or cleanup_module(pre-defined ones..)</p>
+<p>PLZ CLARIFY&#8230; 🙂</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-933894" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment byuser comment-author-lakshmanan bypostauthor odd alt thread-odd thread-alt depth-1" id="comment-948957">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Lakshmanan Ganapathy</span>
+							<span class="comment_date">September 24, 2013, 11:14 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-948957">
+<p>@DEV</p>
+<p>When you do insmod, the module will be loaded into kernel, but the entry function will not be called, and without that there is no use of a module. In my opinion, kernel module without module_init will be of no use. </p>
+<p>Only when you do module_init, the entry function will be called, and the module can start performing its operations.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-948957" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-949176">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">DEV</span>
+							<span class="comment_date">September 25, 2013, 2:29 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-949176">
+<p>Hi, yeah got it figured already when I looked for the logs&#8230; there was no entry without those two&#8230; Thanks. 🙂</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-949176" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-1031851">
+						<div class="comment_head">
+							<span class="avatar"><a href="http://www.ourinnovativemind.in" rel="nofollow"></a></span>
+							<span class="comment_author"><a href="http://www.ourinnovativemind.in" class="url" rel="ugc external nofollow">Bindesh Kumar Singh</a></span>
+							<span class="comment_date">November 12, 2013, 10:21 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-1031851">
+<p>Nice article, </p>
+<p>but it needs &#8220;shell uname&#8221; changed &#8220;uname&#8221;, and $(PWD) to `pwd`. Because PWD may not have been set by user in shell.</p>
+<p>above suggestion is for doing compilation without makefile OR shell specific settings. As many users have posted about makefile doing nothing.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-1031851" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-1280224">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">ajay</span>
+							<span class="comment_date">February 17, 2014, 6:44 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-1280224">
+<p>Thanx. It helped !</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-1280224" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-1506262">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">shruthi nd</span>
+							<span class="comment_date">April 18, 2014, 11:57 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-1506262">
+<p>how to clear the eror all is up to data.while running make i am getting this error plz help me how to solve this error&#8230;&#8230;i am using 3.13.1 kernel version&#8230;&#8230;while updating headres it giving some errors.how to clear these errors</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-1506262" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-2008527">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">suman</span>
+							<span class="comment_date">July 29, 2014, 11:17 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-2008527">
+<p>Hello sir,<br />
+           I have one doubt, please ans my doubt. why u used __init  and __exit why you not use _init and _exit. is there any standard to write like that or simply you have taken example.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-2008527" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-2037635">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Taral</span>
+							<span class="comment_date">August 5, 2014, 11:27 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-2037635">
+<p>heyy.. frineds. I am a newbie here for kernel programming. Unfortunately getting this error.<br />
+cc     makefile.c   -o makefile<br />
+makefile.c:1:4: error: expected ‘=’, ‘,’, ‘;’, ‘asm’ or ‘__attribute__’ before ‘-’ token<br />
+ obj-m += hello.o<br />
+    ^<br />
+make: *** No targets specified and no makefile found.  Stop.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-2037635" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-2039496">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">a</span>
+							<span class="comment_date">August 6, 2014, 10:43 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-2039496">
+<p>@Taral</p>
+<p>Er, you need to reread the article<br />
+cc makefile.c -o makefile</p>
+<p>isn&#8217;t correct &#8211; there isn&#8217;t a makefile.c there&#8217;s a hello.c. You use &#8220;make&#8221; and the makefile as a &#8220;recipe&#8221; to handle the details of compling the hello.c C code into an executable. You&#8217;ll have two text files in your dir makefile and hello.c and then you just type &#8220;make&#8221;, it read makefile and then handles the calling &#8220;cc&#8221; to do the actual compile.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-2039496" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-2101914">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Siddharth</span>
+							<span class="comment_date">August 19, 2014, 8:57 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-2101914">
+<p>Hi , </p>
+<p>If i am to compile the Kernel Module for say beaglebone how do i do it? What would the makefile need to look like?</p>
+<p>Thanks!</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-2101914" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-3089796">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">pawanesh</span>
+							<span class="comment_date">November 30, 2014, 4:52 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-3089796">
+<p>realy helpfull<br />
+thanks</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-3089796" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-3506407">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Ronny Olsson</span>
+							<span class="comment_date">January 8, 2015, 12:15 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-3506407">
+<p>Now, thats what I call a smooth howto.<br />
+Thanks</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-3506407" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-3585771">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Anand</span>
+							<span class="comment_date">January 18, 2015, 2:38 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-3585771">
+<p>Hi All,</p>
+<p>After I do the insmod hello.ko, I get the following message:-</p>
+<p>insmod: error inserting &#8216;hello.ko&#8217;: -1 Operation not permitted.</p>
+<p>Please advice on what needs to be done or where I went wrong.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-3585771" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-3673145">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Anonymous</span>
+							<span class="comment_date">January 27, 2015, 5:36 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-3673145">
+<p>hello anand,<br />
+probably you tried to insmod as an unprivileged user</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-3673145" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-4017518">
+						<div class="comment_head">
+							<span class="avatar"><a href="http://none.com" rel="nofollow"></a></span>
+							<span class="comment_author"><a href="http://none.com" class="url" rel="ugc external nofollow">Xyz</a></span>
+							<span class="comment_date">April 12, 2015, 11:44 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4017518">
+<p>Thanks Lakshmanan. This helped a lot.<br />
+Cheers!</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4017518" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-4063757">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">kernel</span>
+							<span class="comment_date">April 28, 2015, 3:39 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4063757">
+<p>What happens if you change the name of Makefile to compile your kernel module? It does not work in that case.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4063757" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-4073718">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Silenced</span>
+							<span class="comment_date">May 1, 2015, 5:14 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4073718">
+<p>Really great explanation . Helped me well ! Thanks</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4073718" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-4227286">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Midas</span>
+							<span class="comment_date">June 12, 2015, 4:01 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4227286">
+<p>Hi Lakshmanan!</p>
+<p>Great article for people to get into kernel programming.<br />
+Just 1 remark:<br />
+There&#8217;s no reason to use the __init and __exit macro&#8217;s in loadable modules and it only makes your code unnecessarily complex 🙂<br />
+These have no effect for modules and are only to cleanup memory after builtin drivers.</p>
+<p>Source: Kernel documentation</p>
+<p>This demonstrates a feature of kernel 2.2 and later. Notice the change in the definitions of the init and cleanup functions. The __init macro causes the init function to be discarded and its memory freed once the init function finishes for built-in drivers, but not loadable modules. If you think about when the init function is invoked, this makes perfect sense.</p>
+<p>The __exit macro causes the omission of the function when the module is built into the kernel, and like __exit, has no effect for loadable modules. Again, if you consider when the cleanup function runs, this makes complete sense.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4227286" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-4241041">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">lakshmikanth</span>
+							<span class="comment_date">June 15, 2015, 10:38 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4241041">
+<p>awesome..sir very usefull</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4241041" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-4251227">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Aravind</span>
+							<span class="comment_date">June 17, 2015, 9:19 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4251227">
+<p>Useful blog. Thanks</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4251227" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-4378119">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Bojan Bijelic</span>
+							<span class="comment_date">August 4, 2015, 4:45 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4378119">
+<p>Thanks bro! Great article! Helped a lot! 🙂</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4378119" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-4516122">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Anonymous</span>
+							<span class="comment_date">October 2, 2015, 10:52 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4516122">
+<p>Books could not help but your article could&#8230;. Thanks a lot</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4516122" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-4619591">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">M S</span>
+							<span class="comment_date">November 23, 2015, 10:26 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4619591">
+<p>This is good article for beginners to understand the kernel module.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4619591" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-4640044">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">hank</span>
+							<span class="comment_date">December 14, 2015, 12:39 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4640044">
+<p>Great, thanks.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4640044" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-4765919">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">Darshan Thacker</span>
+							<span class="comment_date">March 28, 2016, 10:27 am</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4765919">
+<p>Very Helpful.The Example and steps are very well explained.Keep Writing For Teaching us:).<br />
+Thank You.</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4765919" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment odd alt thread-odd thread-alt depth-1" id="comment-4807359">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">xotonic</span>
+							<span class="comment_date">May 16, 2016, 3:17 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4807359">
+<p>On Ubuntu 15.10 you can see &#8220;module verification failed: signature and/or required key missing &#8211; tainting kernel&#8221;. To solve this problem just add &#8220;CONFIG_MODULE_SIG=n&#8221; at the top of Makefile.<br />
+Also after insmod command you probably will not see your  HelloWorld printk in init function. I solved this by changing log level of printk on KERN_DEBUG</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4807359" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+					<li class="comment even thread-even depth-1" id="comment-4907576">
+						<div class="comment_head">
+							<span class="avatar"></span>
+							<span class="comment_author">meet</span>
+							<span class="comment_date">January 16, 2017, 12:44 pm</span>
+						</div>
+						<div class="comment_text grt" id="comment-body-4907576">
+<p>kernel programming looking cool&#8230;.. but I have to learn many thing before compiling kernel&#8230;..</p>
+						</div>
+						<div class="comment_footer">
+							<a class="comment_permalink" href="#comment-4907576" title="permalink to this comment" rel="nofollow">&#8734;</a>
+						</div>
+</li><!-- #comment-## -->
+				</ul>
+			</div>
+			<div class="prev_next">
+				<p class="next_post">Next post: <a href="https://www.thegeekstuff.com/2013/08/nice-renice-command-examples/" rel="next">How to Change Process Priority using Linux Nice and Renice Examples</a></p>
+				<p class="previous_post">Previous post: <a href="https://www.thegeekstuff.com/2013/07/happy-5th-birthday-to-the-geek-stuff/" rel="prev">Happy 5th Birthday to The Geek Stuff</a></p>
+			</div>
+		</div>
+		<div class="sidebar">
+<div class="widget widget_text" id="text-21">			<div class="textwidget"><a title="Subscribe via RSS" href="https://www.thegeekstuff.com/feed" rel="nofollow">RSS</a>&nbsp; | &nbsp;<a title="Subscribe via Email" href="https://feedburner.google.com/fb/a/mailverify?uri=TheGeekStuff&loc=en_US" rel="nofollow">Email</a>&nbsp; | &nbsp;<a title="Follow us on Twitter" href="https://twitter.com/thegeekstuff" rel="nofollow">Twitter</a>&nbsp; | &nbsp;<a title="Become a fan" href="https://www.facebook.com/thegeekstuff" rel="nofollow">Facebook</a>
+<br /><br />
+<script async src="https://cse.google.com/cse.js?cx=005666763606120661560:zkmegbt_djm">
+</script>
+<div class="gcse-searchbox-only" data-resultsUrl="https://www.thegeekstuff.com/search"></div>
+<br /></div>
+		</div><div class="widget widget_text" id="text-3">			<div class="textwidget"><script async src="//pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+<!-- TGS Side Bar -->
+<ins class="adsbygoogle"
+     style="display:inline-block;width:300px;height:250px"
+     data-ad-client="ca-pub-8090601437064582"
+     data-ad-slot="9054077260"></ins>
+<script>
+(adsbygoogle = window.adsbygoogle || []).push({});
+</script>
+<br/></div>
+		</div><div class="widget widget_text" id="text-4"><p class="widget_title">EBOOKS</p>			<div class="textwidget"><ul>
+<li><img title="Linux 101 Hacks Book" src="https://static.thegeekstuff.com/images/free-small.png" alt="Linux 101 Hacks Book" />&nbsp;<a href="https://www.thegeekstuff.com/linux-101-hacks-ebook/">Linux 101 Hacks 2nd Edition eBook</a> - Practical Examples to Build a Strong Foundation in Linux</li>
+<li><a href="https://www.thegeekstuff.com/bash-101-hacks-ebook/">Bash 101 Hacks eBook</a> - Take Control of Your Bash Command Line and Shell Scripting</li>
+<li><a href="https://www.thegeekstuff.com/sed-awk-101-hacks-ebook/">Sed and Awk 101 Hacks eBook</a> - Enhance Your UNIX / Linux Life with Sed and Awk</li>
+<li><a href="https://www.thegeekstuff.com/vim-101-hacks-ebook/">Vim 101 Hacks eBook</a> - Practical Examples for Becoming Fast and Productive in Vim Editor</li>
+<li><a href="https://www.thegeekstuff.com/nagios-core-ebook/">Nagios Core 3 eBook</a> - Monitor Everything, Be Proactive, and Sleep Well</li>
+</ul></div>
+		</div><div class="widget widget_text" id="text-22">			<div class="textwidget"><iframe loading="lazy" src="//www.facebook.com/plugins/likebox.php?href=https%3A%2F%2Fwww.facebook.com%2Fthegeekstuff&amp;width&amp;height=258&amp;colorscheme=light&amp;show_faces=true&amp;header=false&amp;stream=false&amp;show_border=true" scrolling="no" frameborder="0" style="border:none; overflow:hidden; height:258px;" allowTransparency="true"></iframe></div>
+		</div><div class="widget widget_text" id="text-17"><p class="widget_title">POPULAR POSTS</p>			<div class="textwidget"><ul>
+<li><a href="https://www.thegeekstuff.com/dslr-accessories/">15 Essential Accessories for Your Nikon or Canon DSLR Camera</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/01/12-amazing-and-essential-linux-books-to-enrich-your-brain-and-library/">12 Amazing and Essential Linux Books To Enrich Your Brain and Library</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/12/50-unix-linux-sysadmin-tutorials/">50 UNIX / Linux Sysadmin Tutorials</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/11/50-linux-commands/">50 Most Frequently Used UNIX / Linux Commands (With Examples)</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/08/gtd-getting-things-done/">How To Be Productive and Get Things Done Using GTD</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/03/30-things-to-do-when-you-are-bored-and-have-a-computer/">30 Things To Do When you are Bored and have a Computer</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/09/linux-file-system-structure/">Linux Directory Structure (File System Structure) Explained with Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/06/15-practical-crontab-examples/">Linux Crontab: 15 Awesome Cron Job Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/03/15-practical-unix-grep-command-examples/">Get a Grip on the Grep! – 15 Practical Grep Command Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/07/linux-ls-command-examples/">Unix LS Command: 15 Practical Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2008/08/15-examples-to-master-linux-command-line-history/">15 Examples To Master Linux Command Line History</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/08/bug-tracking-system/">Top 10 Open Source Bug Tracking System</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/01/vi-and-vim-macro-tutorial-how-to-record-and-play/">Vi and Vim Macro Tutorial: How To Record and Play</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/03/15-practical-linux-find-command-examples/">Mommy, I found it! -- 15 Practical Linux Find Command Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/07/best-gmail-tips-and-tricks/">15 Awesome Gmail Tips and Tricks</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/06/expertise-in-google-search/">15 Awesome Google Search Tips and Tricks</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/08/raid-levels-tutorial/">RAID 0, RAID 1, RAID 5, RAID 10 Explained with Diagrams</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/01/15-practical-unix-linux-top-command-examples/">Can You Top This? 15 Practical Linux Top Command Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/09/top-5-best-network-monitoring-tools/">Top 5 Best System Monitoring Tools</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/06/top-5-best-linux-os-distributions/">Top 5 Best Linux OS Distributions</a></li>
+<li><a href="https://www.thegeekstuff.com/2008/06/how-to-monitor-remote-linux-host-using-nagios-30/">How To Monitor Remote Linux Host using Nagios 3.0</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/01/awk-introduction-tutorial-7-awk-print-examples/">Awk Introduction Tutorial – 7 Awk Print Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/09/rsync-command-examples/">How to Backup Linux? 15 rsync Command Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/09/the-ultimate-wget-download-guide-with-15-awesome-examples/">The Ultimate Wget Download Guide With 15 Awesome Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/07/top-5-best-linux-text-editors/">Top 5 Best Linux Text Editors</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/08/tcpdump-command-examples/">Packet Analyzer: 15 TCPDUMP Command Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/06/bash-array-tutorial/">The Ultimate Bash Array Tutorial with 15 Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2008/11/3-steps-to-perform-ssh-login-without-password-using-ssh-keygen-ssh-copy-id/">3 Steps to Perform SSH Login Without Password Using ssh-keygen & ssh-copy-id</a></li>
+<li><a href="https://www.thegeekstuff.com/2009/10/unix-sed-tutorial-advanced-sed-substitution-examples/">Unix Sed Tutorial: Advanced Sed Substitution Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2010/03/netstat-command-examples/">UNIX / Linux: 10 Netstat Command Examples</a></li>
+<li><a href="https://www.thegeekstuff.com/2008/06/the-ultimate-guide-for-creating-strong-passwords/">The Ultimate Guide for Creating Strong Passwords</a></li>
+<li><a href="https://www.thegeekstuff.com/2008/08/6-steps-to-secure-your-home-wireless-network/">6 Steps to Secure Your Home Wireless Network</a></li>
+<li><a href="https://www.thegeekstuff.com/2008/08/turbocharge-putty-with-12-powerful-add-ons-software-for-geeks-3/">Turbocharge PuTTY with 12 Powerful Add-Ons</a></li>
+</ul></div>
+		</div><div class="widget widget_text" id="text-19"><p class="widget_title">CATEGORIES</p>			<div class="textwidget"><ul>
+<li><a rel="nofollow" href="/category/linux/">Linux Tutorials</a></li>
+<li><a rel="nofollow" href="/category/vim-2/">Vim Editor</a></li>
+<li><a rel="nofollow" href="/category/sed/">Sed Scripting</a></li>
+<li><a rel="nofollow" href="/category/awk/">Awk Scripting</a></li>
+<li><a rel="nofollow" href="/category/bash-2/">Bash Shell Scripting</a></li>
+<li><a rel="nofollow" href="/category/nagios-2/">Nagios Monitoring</a></li>
+<li><a rel="nofollow" href="/category/openssh-2/">OpenSSH</a></li>
+<li><a rel="nofollow" href="/category/iptables/">IPTables Firewall</a></li>
+<li><a rel="nofollow" href="/category/apache/">Apache Web Server</a></li>
+<li><a rel="nofollow" href="/category/mysql/">MySQL Database</a></li>
+<li><a rel="nofollow" href="/category/perl/">Perl Programming</a></li>
+<li><a rel="nofollow" href="/category/google/">Google Tutorials</a></li>
+<li><a rel="nofollow" href="/category/ubuntu/">Ubuntu Tutorials</a></li>
+<li><a rel="nofollow" href="/category/postgresql/">PostgreSQL DB</a></li>
+<li><a rel="nofollow" href="/category/hello-world/">Hello World Examples</a></li>
+<li><a rel="nofollow" href="/category/c-programming/">C Programming</a></li>
+<li><a rel="nofollow" href="/category/c-plus-plus/">C++ Programming</a></li>
+<li><a rel="nofollow" href="/category/dell-2/">DELL Server Tutorials</a></li>
+<li><a rel="nofollow" href="/category/oracle/">Oracle Database</a></li>
+<li><a rel="nofollow" href="/category/vmware/">VMware Tutorials</a></li>
+</ul></div>
+		</div>		</div>
+	</div>
+	<div class="footer">
+<div id="footer_widgets" class="columns_3">
+	<div class="one-third sidebar first">
+<div class="widget widget_text" id="text-7"><h4 class="widget_title">About The Geek Stuff</h4>			<div class="textwidget"><br />
+<img decoding="async" loading="lazy" class="float" title="Ramesh Natarajan" src="https://static.thegeekstuff.com/images/ramesh-small.gif" alt="Linux 101 Hacks Book" />
+My name is <strong>Ramesh Natarajan</strong>. I will be posting instruction guides, how-to, troubleshooting tips and tricks on Linux, database, hardware, security and web. My focus is to write articles that will either teach you or help you resolve a problem. Read more about <a href="https://www.thegeekstuff.com/about/">Ramesh Natarajan</a> and the blog.</div>
+		</div>	</div>
+	<div class="one-third sidebar">
+<div class="widget widget_text" id="text-9"><h4 class="widget_title">Contact Us</h4>			<div class="textwidget"><br />
+<strong>Email Me :</strong>
+Use this <a href="https://www.thegeekstuff.com/contact" rel="nofollow">Contact Form</a> to get in touch me with your comments, questions or suggestions about this site. You can also simply drop me a line to say hello!.
+<br /><br />
+<a title="Follow us on Twitter" href="https://twitter.com/thegeekstuff" rel="nofollow">Follow us on Twitter</a>
+<br /><br />
+<a href="
+https://www.facebook.com/thegeekstuff" rel="nofollow">Become a fan on Facebook</a>&nbsp;&nbsp;</div>
+		</div>	</div>
+	<div class="one-third sidebar last">
+<div class="widget widget_text" id="text-8"><h4 class="widget_title">Support Us</h4>			<div class="textwidget"><br />
+Support this blog by purchasing one of my ebooks.
+<br /><br />
+<a rel="nofollow" href="https://www.thegeekstuff.com/bash-101-hacks-ebook/">Bash 101 Hacks eBook</a>
+<br /><br />
+<a rel="nofollow" href="https://www.thegeekstuff.com/sed-awk-101-hacks-ebook/">Sed and Awk 101 Hacks eBook</a>
+<br /><br />
+<a rel="nofollow" href="https://www.thegeekstuff.com/vim-101-hacks-ebook/">Vim 101 Hacks eBook</a>
+<br /><br />
+<a rel="nofollow" href="https://www.thegeekstuff.com/nagios-core-ebook/">Nagios Core 3 eBook</a></div>
+		</div>	</div>
+	<div style="clear:both;"></div>
+</div>
+		<p class="attribution"><p>Copyright © 2008–2024 Ramesh Natarajan. All rights reserved  | <a href="https://www.thegeekstuff.com/copyright">Terms of Service</a> </p></p>
+	</div>
+</div>
+<script>(function(d,g){d[g]||(d[g]=function(g){return this.querySelectorAll("."+g)},Element.prototype[g]=d[g])})(document,"getElementsByClassName");(function(){var classes = document.getElementsByClassName('menu_control');for (i = 0; i < classes.length; i++) {classes[i].onclick = function() {var menu = this.nextElementSibling;if (/show_menu/.test(menu.className))menu.className = menu.className.replace('show_menu', '').trim();else menu.className += ' show_menu';if (/menu_control_triggered/.test(this.className))this.className = this.className.replace('menu_control_triggered', '').trim();else this.className += ' menu_control_triggered';};}})();</script>
+</body>
+</html>
+<!--
+Performance optimized by W3 Total Cache. Learn more: https://www.boldgrid.com/w3-total-cache/
+
+Page Caching using Disk: Enhanced 
+Content Delivery Network via Amazon Web Services: CloudFront: static.thegeekstuff.com
+
+Served from: www.thegeekstuff.com @ 2026-04-26 03:51:17 by W3 Total Cache
+-->
